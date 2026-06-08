@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Créditos Publitecmv - HUD Fintech Terminal</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    body { 
+      font-family: 'Inter', sans-serif; 
+    }
+    .mono {
+      font-family: 'Share Tech Mono', monospace;
+    }
+    
+    /* Rejilla digital de fondo */
+    .digital-grid {
+      background-image: 
+        linear-gradient(rgba(212, 175, 55, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 175, 55, 0.04) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+    .dark .digital-grid {
+      background-image: 
+        linear-gradient(rgba(212, 175, 55, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 175, 55, 0.02) 1px, transparent 1px);
+    }
+
+    @keyframes floatParticleUp {
+      0% { transform: translateY(110vh) translateX(0) rotate(0deg) scale(0.6); opacity: 0; }
+      15% { opacity: var(--p-opacity); }
+      85% { opacity: var(--p-opacity); }
+      100% { transform: translateY(-20vh) translateX(50px) rotate(360deg) scale(1.1); opacity: 0; }
+    }
+    @keyframes floatParticleDown {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg) scale(0.6); opacity: 0; }
+      15% { opacity: var(--p-opacity); }
+      85% { opacity: var(--p-opacity); }
+      100% { transform: translateY(110vh) translateX(-50px) rotate(-360deg) scale(1.1); opacity: 0; }
+    }
+    @keyframes floatParticleLeft {
+      0% { transform: translateX(110vw) translateY(0) rotate(0deg) scale(0.6); opacity: 0; }
+      15% { opacity: var(--p-opacity); }
+      85% { opacity: var(--p-opacity); }
+      100% { transform: translateX(-10vw) translateY(50px) rotate(360deg) scale(1.1); opacity: 0; }
+    }
+    @keyframes floatParticleRight {
+      0% { transform: translateX(-10vw) translateY(0) rotate(0deg) scale(0.6); opacity: 0; }
+      15% { opacity: var(--p-opacity); }
+      85% { opacity: var(--p-opacity); }
+      100% { transform: translateX(110vw) translateY(-50px) rotate(-360deg) scale(1.1); opacity: 0; }
+    }
+
+    .money-particle {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+      filter: drop-shadow(0 0 6px #d4af37);
+    }
+
+    .hud-clip {
+      position: relative;
+    }
+    .hud-clip::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 10px; height: 10px;
+      border-top: 2px solid #d4af37;
+      border-left: 2px solid #d4af37;
+    }
+    .hud-clip::after {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 10px; height: 10px;
+      border-bottom: 2px solid #d4af37;
+      border-right: 2px solid #d4af37;
+    }
+
+    @keyframes holoflicker {
+      0%, 19.999%, 22%, 62.999%, 64%, 64.999%, 70%, 100% {
+        opacity: 0.99;
+        filter: hue-rotate(0deg) saturate(1) drop-shadow(0 0 10px rgba(212, 175, 55, 0.3));
+      }
+      20%, 21.999%, 63%, 63.999%, 65%, 69.999% {
+        opacity: 0.5;
+        filter: hue-rotate(10deg) saturate(1.3) drop-shadow(0 0 5px rgba(212, 175, 55, 0.15));
+      }
+    }
+
+    @keyframes laserScan {
+      0% { top: 0%; }
+      50% { top: 100%; }
+      100% { top: 0%; }
+    }
+
+    .holo-smartphone {
+      animation: holoflicker 10s infinite;
+      perspective: 1200px;
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease-out;
+    }
+    
+    .holo-smartphone:hover {
+      transform: rotateY(-12deg) rotateX(8deg) scale(1.03);
+    }
+
+    .laser-line {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #d4af37, transparent);
+      box-shadow: 0 0 10px #d4af37, 0 0 18px #d4af37;
+      animation: laserScan 5s linear infinite;
+    }
+
+    .hud-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .hud-scrollbar::-webkit-scrollbar-track { background: #0a0a0c; }
+    .hud-scrollbar::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.25); border-radius: 4px; }
+    .hud-scrollbar::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+
+    @keyframes fadeInDropdown {
+      from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-dropdown {
+      animation: fadeInDropdown 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-section, #print-section * { visibility: visible; }
+      #print-section { position: absolute; left: 0; top: 0; width: 100%; background: white !important; color: black !important; }
+    }
+  </style>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            tesla: {
+              black: '#0a0a0c',
+              dark: '#121216',
+              smoke: '#1f1f26',
+              gold: '#d4af37',
+              goldLight: '#f3e5ab'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-slate-50 dark:bg-tesla-black text-slate-800 dark:text-slate-300 overflow-hidden relative min-h-screen mono selection:bg-tesla-gold selection:text-tesla-black">
+  
+  <!-- Contenedor general de partículas flotantes -->
+  <div id="particles-container" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Raíz principal de la aplicación -->
+  <div id="app-root" class="min-h-screen flex w-full relative z-10 digital-grid"></div>
+
+  <!-- Contenedor Global para Ventanas Emergentes (Modales) -->
+  <div id="modal-root" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div id="modal-overlay" class="absolute inset-0 bg-slate-950/80 dark:bg-tesla-black/90 backdrop-blur-md" onclick="window.closeModal()"></div>
+    <div id="modal-content" class="relative z-10 w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-200 dark:border-tesla-gold/30 bg-white dark:bg-tesla-dark/95 backdrop-blur-xl p-6 rounded-2xl shadow-[0_0_50px_rgba(0,0,0,0.05)] dark:shadow-[0_0_50px_rgba(212,175,55,0.15)] hud-clip"></div>
+  </div>
+
+  <!-- Teléfono inteligente interactivo holográfico para simulación de envíos -->
+  <div id="holo-phone-overlay" class="fixed inset-y-0 right-0 w-[420px] bg-white/95 dark:bg-tesla-black/95 border-l border-slate-200 dark:border-tesla-gold/20 backdrop-blur-xl z-40 transform translate-x-full transition-transform duration-500 ease-out flex flex-col p-6 print:hidden">
+    <div class="flex justify-between items-center mb-6">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-tesla-gold animate-ping"></span>
+        <h3 class="text-tesla-gold font-bold tracking-widest text-sm uppercase">Simulación Holográfica</h3>
+      </div>
+      <button onclick="window.toggleHoloPhone(false)" class="text-slate-400 hover:text-tesla-gold border border-slate-700/50 hover:border-tesla-gold/50 px-3 py-1 rounded text-xs transition-all cursor-pointer">
+        CERRAR [X]
+      </button>
+    </div>
+    <div class="flex-1 flex items-center justify-center py-4 relative">
+      <div class="absolute inset-0 bg-tesla-gold/5 blur-[80px] rounded-full pointer-events-none"></div>
+      
+      <div class="holo-smartphone w-[280px] h-[550px] border-2 border-tesla-gold/40 rounded-[35px] bg-tesla-black/90 relative p-3 shadow-[0_0_40px_rgba(212,175,55,0.2)] flex flex-col">
+        <div class="laser-line absolute left-0 right-0 pointer-events-none"></div>
+        
+        <div class="w-32 h-4 bg-tesla-black border-b border-x border-tesla-gold/30 rounded-b-xl mx-auto flex items-center justify-center text-[7px] text-tesla-gold/60 tracking-widest uppercase mb-4">
+          HOLO_LINK ACTIVE
+        </div>
+        
+        <div id="holo-screen-content" class="flex-1 overflow-y-auto hud-scrollbar text-xs flex flex-col gap-4 text-tesla-goldLight/90">
+          <!-- El contenido del teléfono se inyecta dinámicamente -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-section" class="hidden"></div>
+
+  <script>
+    let state = {
+      users: [],
+      clients: [],
+      loans: [],
+      payments: [],
+      currentUser: null,
+      view: 'dashboard',
+      theme: localStorage.getItem('pmv_theme') || 'dark',
+      sidebarOpen: true,
+      searchTerm: '',
+      currentEdit: null,
+      loanModalType: 'diario',
+      loanModalInstallments: 26,
+      profileDropdownOpen: false
+    };
+
+    const UI = {
+      btnBase: "px-5 py-2.5 rounded-xl font-medium transition-all duration-300 flex items-center justify-center gap-2 tracking-widest text-xs uppercase cursor-pointer border",
+      get btnSolid() { return `${this.btnBase} bg-tesla-gold text-tesla-black border-tesla-gold hover:bg-tesla-goldLight hover:shadow-[0_0_20px_rgba(212,175,55,0.4)]` },
+      get btnPrimary() { return `${this.btnBase} bg-slate-100 dark:bg-tesla-smoke text-slate-800 dark:text-tesla-gold border-slate-200 dark:border-tesla-gold/30 hover:border-tesla-gold hover:shadow-[0_0_15px_rgba(212,175,55,0.15)]` },
+      get btnDanger() { return `${this.btnBase} bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-500 border-red-200 dark:border-red-500/30 hover:bg-red-100 dark:hover:bg-red-900/40 hover:border-red-500` },
+      get btnOutline() { return `${this.btnBase} bg-transparent text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700 hover:border-tesla-gold hover:text-tesla-gold` },
+      get cardClasses() { return 'bg-white/90 dark:bg-tesla-dark/80 backdrop-blur-md border border-slate-200 dark:border-tesla-smoke rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.05)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)] hud-clip relative' },
+      get inputClasses() { return 'w-full bg-slate-50 dark:bg-tesla-black/80 border border-slate-200 dark:border-tesla-smoke rounded-lg px-4 py-2.5 focus:border-tesla-gold/60 outline-none text-slate-800 dark:text-tesla-goldLight transition-all duration-300 placeholder-slate-400 dark:placeholder-slate-600' }
+    };
+
+    const formatCurrency = (amount) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(amount || 0);
+    const formatDate = (dateString) => {
+      if (!dateString) return '';
+      return new Intl.DateTimeFormat('es-CO', { year: 'numeric', month: 'short', day: '2-digit' }).format(new Date(dateString + 'T00:00:00'));
+    };
+    const generateId = () => Math.random().toString(36).substr(2, 9);
+
+    const addDaysSkipSundays = (startDate, daysToAdd) => {
+      let date = new Date(startDate + 'T00:00:00');
+      let added = 0;
+      while (added < daysToAdd) {
+        date.setDate(date.getDate() + 1);
+        if (date.getDay() !== 0) added++;
+      }
+      return date.toISOString().split('T')[0];
+    };
+
+    const getNextInstallmentDate = (loan, paidAmount) => {
+      const paidInstallments = Math.floor(paidAmount / loan.installmentValue);
+      if (paidInstallments >= loan.installments) return null;
+      let date = new Date(loan.startDate + 'T00:00:00');
+      
+      if (loan.type === 'diario') return addDaysSkipSundays(loan.startDate, paidInstallments + 1);
+      
+      let daysToAdd = 0;
+      if (loan.type === 'semanal') daysToAdd = (paidInstallments + 1) * 7;
+      if (loan.type === 'quincenal') daysToAdd = (paidInstallments + 1) * 15;
+      
+      if (loan.type === 'mensual') {
+        date.setMonth(date.getMonth() + (paidInstallments + 1));
+        return date.toISOString().split('T')[0];
+      }
+      if (loan.type === '2meses') {
+        date.setMonth(date.getMonth() + (paidInstallments + 1) * 2);
+        return date.toISOString().split('T')[0];
+      }
+      
+      date.setDate(date.getDate() + daysToAdd);
+      return date.toISOString().split('T')[0];
+    };
+
+    const showNotification = (message, type = 'success') => {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colorClass = type === 'success' ? 'border-tesla-gold text-tesla-gold bg-white/95 dark:bg-tesla-black/90' : 'border-red-500 text-red-500 dark:text-red-400 bg-white/95 dark:bg-tesla-black/90';
+      
+      toast.className = `p-4 rounded-lg shadow-2xl border flex items-center gap-3 backdrop-blur-md ${colorClass} transition-all duration-300 max-w-sm`;
+      toast.innerHTML = `<i data-lucide="${type === 'success' ? 'shield-check' : 'alert-triangle'}" class="w-5 h-5 flex-shrink-0 animate-pulse"></i> <span class="text-xs uppercase font-bold tracking-widest">${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-x-10');
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    };
+
+    const logoHTML = (className) => `
+      <div class="relative flex items-center justify-center ${className} transition-transform hover:scale-110 duration-500">
+        <i data-lucide="shield" class="absolute w-full h-full text-tesla-gold" stroke-width="1.2"></i>
+        <span class="absolute text-[0.4em] font-black tracking-widest mt-3.5 text-tesla-goldLight">CPM</span>
+        <i data-lucide="banknote" class="absolute w-1/2 h-1/2 -mt-1.5 text-white animate-pulse" stroke-width="2.5"></i>
+      </div>
+    `;
+
+    window.toggleTheme = () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      const htmlEl = document.documentElement;
+      if (state.theme === 'dark') {
+        htmlEl.classList.add('dark');
+      } else {
+        htmlEl.classList.remove('dark');
+      }
+      localStorage.setItem('pmv_theme', state.theme);
+      renderApp();
+    };
+
+    window.toggleProfileDropdown = (event) => {
+      if (event) event.stopPropagation();
+      state.profileDropdownOpen = !state.profileDropdownOpen;
+      const el = document.getElementById('profile-dropdown');
+      if (el) {
+        if (state.profileDropdownOpen) {
+          el.classList.remove('hidden');
+          el.classList.add('animate-dropdown');
+          lucide.createIcons();
+        } else {
+          el.classList.add('hidden');
+        }
+      }
+    };
+
+    window.handleLoanTypeChange = (val) => {
+      state.loanModalType = val;
+      if (val === 'diario') state.loanModalInstallments = 26;
+      else if (val === 'semanal') state.loanModalInstallments = 4;
+      else if (val === 'quincenal') state.loanModalInstallments = 2;
+      else if (val === 'mensual') state.loanModalInstallments = 1;
+      else if (val === '2meses') state.loanModalInstallments = 1;
+      
+      const el = document.getElementById('loanInstallments');
+      if (el) el.value = state.loanModalInstallments;
+    };
+
+    // Close dropdown on clicking anywhere else
+    document.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('profile-dropdown');
+      const trigger = e.target.closest('#profile-trigger');
+      if (dropdown && !dropdown.classList.contains('hidden') && !dropdown.contains(e.target) && !trigger) {
+        state.profileDropdownOpen = false;
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    function initData() {
+      const localTheme = localStorage.getItem('pmv_theme');
+      if (localTheme) {
+        state.theme = localTheme;
+        const htmlEl = document.documentElement;
+        if (state.theme === 'dark') htmlEl.classList.add('dark');
+        else htmlEl.classList.remove('dark');
+      }
+      const localUsers = localStorage.getItem('pmv_users');
+      if (localUsers) {
+        state.users = JSON.parse(localUsers);
+        const adminIndex = state.users.findIndex(u => u.username === 'admin');
+        if (adminIndex !== -1 && state.users[adminIndex].password !== 'M@ti23') {
+          state.users[adminIndex].password = 'M@ti23';
+        }
+      } else {
+        state.users = [{ id: 'admin-1', username: 'admin', password: 'M@ti23', role: 'admin', name: 'ADMINISTRADOR GENERAL', paymentMethods: 'Nequi: 3000000000\nDaviplata: 3000000000' }];
+      }
+      state.clients = JSON.parse(localStorage.getItem('pmv_clients') || '[]');
+      state.loans = JSON.parse(localStorage.getItem('pmv_loans') || '[]');
+      state.payments = JSON.parse(localStorage.getItem('pmv_payments') || '[]');
+      saveData();
+      renderParticles();
+    }
+
+    function saveData() {
+      localStorage.setItem('pmv_users', JSON.stringify(state.users));
+      localStorage.setItem('pmv_clients', JSON.stringify(state.clients));
+      localStorage.setItem('pmv_loans', JSON.stringify(state.loans));
+      localStorage.setItem('pmv_payments', JSON.stringify(state.payments));
+    }
+
+    window.toggleSidebar = () => {
+      state.sidebarOpen = !state.sidebarOpen;
+      renderApp();
+    };
+
+    window.toggleFab = () => {
+      state.fabOpen = !state.fabOpen;
+      renderApp();
+    };
+
+    window.setView = (view) => {
+      state.view = view;
+      state.searchTerm = '';
+      state.profileDropdownOpen = false;
+      renderApp();
+    };
+
+    window.logout = () => {
+      state.currentUser = null;
+      state.profileDropdownOpen = false;
+      renderApp();
+      window.toggleHoloPhone(false);
+      showNotification("CONEXIÓN CERRADA DE FORMA SEGURA", "success");
+    };
+
+    window.handleLogin = (e) => {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value;
+      const p = document.getElementById('loginPass').value;
+      const user = state.users.find(x => x.username.toLowerCase() === u.toLowerCase() && x.password === p);
+      if (user) {
+        state.currentUser = user;
+        renderApp();
+        showNotification(`SESIÓN INICIADA COMO ${user.role.toUpperCase()}`, "success");
+      } else {
+        showNotification("AUTENTICACIÓN FALLIDA - VERIFIQUE SUS DATOS", "error");
+      }
+    };
+
+    function getVisibleClients() {
+      if (!state.currentUser) return [];
+      if (state.currentUser.role === 'admin' || state.currentUser.role === 'supervisor') return state.clients;
+      return state.clients.filter(c => c.assignedTo === state.currentUser.id);
+    }
+
+    function getVisibleLoans() {
+      if (!state.currentUser) return [];
+      if (state.currentUser.role === 'admin' || state.currentUser.role === 'supervisor') return state.loans;
+      const clientIds = getVisibleClients().map(c => c.id);
+      return state.loans.filter(l => clientIds.includes(l.clientId));
+    }
+
+    function getVisiblePayments() {
+      if (!state.currentUser) return [];
+      const visibleLoanIds = getVisibleLoans().map(l => l.id);
+      return state.payments.filter(p => visibleLoanIds.includes(p.loanId));
+    }
+
+    window.toggleHoloPhone = (status) => {
+      const overlay = document.getElementById('holo-phone-overlay');
+      if (status) {
+        overlay.classList.remove('translate-x-full');
+      } else {
+        overlay.classList.add('translate-x-full');
+      }
+    };
+
+    function renderApp() {
+      const root = document.getElementById('app-root');
+      if (!state.currentUser) {
+        root.innerHTML = renderLoginScreen();
+      } else {
+        root.innerHTML = renderMainLayout();
+      }
+      lucide.createIcons();
+    }
+
+    function renderLoginScreen() {
+  return `
+    <div class="w-full flex items-center justify-center p-4">
+      <div class="${UI.cardClasses} p-8 max-w-md w-full border-tesla-gold/20 shadow-[0_0_40px_rgba(212,175,55,0.1)] animate-dropdown">
+        <div class="flex flex-col items-center mb-8">
+          <div class="p-4 rounded-xl mb-4 bg-tesla-black border border-tesla-smoke">
+            ${logoHTML('w-16 h-16')}
+          </div>
+          <h1 class="text-xl font-bold tracking-widest text-tesla-gold uppercase">CRÉDITOS PUBLITECMV</h1>
+          <p class="text-slate-500 text-[10px] tracking-wider uppercase mt-1">Sistema de Créditos</p>
+        </div>
+        
+        <form onsubmit="handleLogin(event)" class="space-y-6">
+              <div>
+                <label class="block text-[10px] tracking-widest text-slate-400 uppercase mb-2">Usuario del Sistema</label>
+                <input type="text" id="loginUser" class="${UI.inputClasses} uppercase text-center font-bold tracking-widest" placeholder="ADMIN" required autofocus />
+              </div>
+              <div>
+                <label class="block text-[10px] tracking-widest text-slate-400 uppercase mb-2">Clave de Ingreso</label>
+                <div class="relative">
+                  <input type="password" id="loginPass" class="${UI.inputClasses} text-center tracking-widest" placeholder="••••••••" required />
+                </div>
+              </div>
+              <button type="submit" class="w-full mt-4 ${UI.btnSolid} py-3">
+                Ingresar al Sistema <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </button>
+            </form>
+            <div class="mt-8 text-center text-[9px] text-slate-600 tracking-widest uppercase font-mono border-t border-slate-200 dark:border-tesla-smoke/20 pt-4">
+              &copy; 2026 CRÉDITOS PUBLITECMV. TODOS LOS DERECHOS RESERVADOS.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMainLayout() {
+      return `
+        <div class="flex h-screen w-full overflow-hidden relative">
+          <!-- Sidebar -->
+          <aside id="sidebar" class="bg-white dark:bg-tesla-dark border-r border-slate-200 dark:border-tesla-smoke flex flex-col transition-all duration-300 z-30 ${state.sidebarOpen ? 'w-64' : 'w-20'} flex-shrink-0">
+            <div class="h-16 flex items-center justify-between px-4 border-b border-slate-200 dark:border-tesla-smoke">
+              <div class="flex items-center gap-2 overflow-hidden">
+                ${logoHTML('w-8 h-8')}
+                <span class="font-bold text-sm tracking-widest text-tesla-gold ${state.sidebarOpen ? '' : 'hidden'}">CRÉDITOS PUBLITECMV</span>
+              </div>
+              <button onclick="toggleSidebar()" class="text-slate-400 hover:text-tesla-gold md:hidden">
+                <i data-lucide="x" class="w-5 h-5"></i>
+              </button>
+            </div>
+            
+            <nav class="flex-grow p-4 space-y-2">
+              <button onclick="setView('dashboard')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${state.view === 'dashboard' ? 'bg-tesla-gold/10 text-tesla-gold border border-tesla-gold/20' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-tesla-smoke hover:text-slate-800 dark:hover:text-white border border-transparent'}">
+                <i data-lucide="activity" class="w-5 h-5"></i>
+                <span class="${state.sidebarOpen ? '' : 'hidden'} text-xs font-bold tracking-wider uppercase">Control Sistema</span>
+              </button>
+              <button onclick="setView('clients')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${state.view === 'clients' ? 'bg-tesla-gold/10 text-tesla-gold border border-tesla-gold/20' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-tesla-smoke hover:text-slate-800 dark:hover:text-white border border-transparent'}">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span class="${state.sidebarOpen ? '' : 'hidden'} text-xs font-bold tracking-wider uppercase">Clientes</span>
+              </button>
+              <button onclick="setView('loans')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${state.view === 'loans' ? 'bg-tesla-gold/10 text-tesla-gold border border-tesla-gold/20' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-tesla-smoke hover:text-slate-800 dark:hover:text-white border border-transparent'}">
+                <i data-lucide="credit-card" class="w-5 h-5"></i>
+                <span class="${state.sidebarOpen ? '' : 'hidden'} text-xs font-bold tracking-wider uppercase">Créditos</span>
+              </button>
+              ${state.currentUser.role === 'admin' ? `
+              <button onclick="setView('users')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${state.view === 'users' ? 'bg-tesla-gold/10 text-tesla-gold border border-tesla-gold/20' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-tesla-smoke hover:text-slate-800 dark:hover:text-white border border-transparent'}">
+                <i data-lucide="user-cog" class="w-5 h-5"></i>
+                <span class="${state.sidebarOpen ? '' : 'hidden'} text-xs font-bold tracking-wider uppercase">Usuarios</span>
+              </button>
+              ` : ''}
+            </nav>
+            <div class="p-4 text-center border-t border-slate-200 dark:border-tesla-smoke/20 ${state.sidebarOpen ? '' : 'hidden'}">
+               <span class="text-[8px] text-slate-500 tracking-wider">CRÉDITOS PUBLITECMV</span>
+            </div>
+          </aside>
+
+          <!-- Main Panel -->
+          <div class="flex-grow flex flex-col min-w-0">
+            <header class="h-16 border-b border-slate-200 dark:border-tesla-smoke bg-white/80 dark:bg-tesla-dark/80 backdrop-blur-md flex items-center justify-between px-6 z-20">
+              <div class="flex items-center gap-4">
+                <button onclick="toggleSidebar()" class="p-2 border border-slate-200 dark:border-tesla-smoke rounded-lg text-slate-500 dark:text-slate-400 hover:text-tesla-gold transition-colors">
+                  <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <h1 class="text-xs font-bold text-slate-800 dark:text-white tracking-widest uppercase truncate">
+                  ${state.view === 'dashboard' ? 'Control de Sistema' : state.view === 'clients' ? 'Directorio de Clientes' : state.view === 'loans' ? 'Registro de Créditos' : 'Gestión de Agentes'}
+                </h1>
+              </div>
+
+              <!-- HUD Profile Area containing the Dropdown -->
+              <div class="relative flex items-center gap-3">
+                <button id="profile-trigger" onclick="toggleProfileDropdown(event)" class="flex items-center gap-3 p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-tesla-smoke/50 transition-all cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-tesla-gold/20">
+                  <div class="text-right hidden sm:block font-mono">
+                    <p class="text-xs font-bold text-slate-800 dark:text-tesla-goldLight tracking-wide">${state.currentUser.name}</p>
+                    <p class="text-[9px] text-slate-500 uppercase tracking-widest">${state.currentUser.role}</p>
+                  </div>
+                  <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-tesla-smoke border border-slate-200 dark:border-tesla-gold/20 flex items-center justify-center text-tesla-gold font-bold relative overflow-hidden">
+                    ${state.currentUser.avatar ? `<img src="${state.currentUser.avatar}" class="w-full h-full object-cover" onerror="this.outerHTML='${state.currentUser.name.charAt(0)}'"/>` : state.currentUser.name.charAt(0)}
+                  </div>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+                </button>
+
+                <!-- Profile Dropdown HUD menu -->
+                <div id="profile-dropdown" class="hidden absolute right-0 top-12 w-64 bg-white dark:bg-tesla-dark border border-slate-200 dark:border-tesla-gold/30 rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.1)] dark:shadow-[0_10px_40px_rgba(212,175,55,0.15)] p-4 z-50 hud-clip">
+                  <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-tesla-smoke/50 mb-3">
+                    <div class="w-10 h-10 rounded-lg bg-slate-100 dark:bg-tesla-smoke border border-slate-200 dark:border-tesla-gold/20 flex items-center justify-center text-tesla-gold font-bold">
+                      ${state.currentUser.avatar ? `<img src="${state.currentUser.avatar}" class="w-full h-full object-cover" />` : state.currentUser.name.charAt(0)}
+                    </div>
+                    <div class="overflow-hidden">
+                      <p class="text-xs font-bold text-slate-800 dark:text-tesla-goldLight truncate">${state.currentUser.name}</p>
+                      <p class="text-[9px] text-slate-500 dark:text-slate-400 uppercase tracking-widest">${state.currentUser.role}</p>
+                    </div>
+                  </div>
+                  <div class="space-y-1 mb-3 text-[9px] text-slate-500 dark:text-slate-400 font-mono">
+                    <p class="truncate"><strong>USUARIO:</strong> @${state.currentUser.username}</p>
+                    <p class="truncate"><strong>DOC:</strong> ${state.currentUser.document || 'N/A'}</p>
+                    <p class="truncate"><strong>CORREO:</strong> ${state.currentUser.email || 'N/A'}</p>
+                  </div>
+                  <div class="border-t border-slate-100 dark:border-tesla-smoke/50 pt-3 space-y-2">
+                    <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-tesla-smoke/60 transition-colors text-left cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-tesla-gold/10">
+                      <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Modo Apariencia</span>
+                      <span class="text-tesla-gold text-[9px] font-bold uppercase tracking-wider flex items-center gap-1">
+                        <i data-lucide="sun" class="w-3.5 h-3.5 block dark:hidden"></i>
+                        <i data-lucide="moon" class="w-3.5 h-3.5 hidden dark:block"></i>
+                        ${state.theme === 'dark' ? 'Oscuro' : 'Claro'}
+                      </span>
+                    </button>
+                    <button onclick="logout()" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-red-50 dark:bg-red-950/20 hover:bg-red-100 dark:hover:bg-red-900/40 text-red-600 dark:text-red-500 border border-red-200/50 dark:border-red-500/20 transition-all text-left cursor-pointer font-bold text-[10px] uppercase tracking-wider">
+                      <i data-lucide="log-out" class="w-4 h-4"></i> Cerrar Conexión
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            <main class="flex-grow overflow-y-auto p-4 md:p-8 hud-scrollbar relative z-10">
+              ${renderContent()}
+            </main>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderContent() {
+      if (state.view === 'dashboard') return renderDashboard();
+      if (state.view === 'clients') return renderClients();
+      if (state.view === 'loans') return renderLoans();
+      if (state.view === 'users' && state.currentUser.role === 'admin') return renderUsers();
+      return '';
+    }
+
+    function renderDashboard() {
+      const visibleClients = getVisibleClients();
+      const visibleLoans = getVisibleLoans();
+      const visiblePayments = getVisiblePayments();
+
+      let totalPrestado = 0;
+      let totalCobrado = 0;
+      let capitalRecuperado = 0;
+      let ganancias = 0;
+      let recaudacionDia = 0;
+      let recaudacionMes = 0;
+
+      const todayStr = new Date().toISOString().split('T')[0];
+      const currentMonthStr = todayStr.substring(0, 7);
+
+      visibleLoans.forEach(loan => {
+        totalPrestado += parseFloat(loan.capital || 0);
+        ganancias += (parseFloat(loan.total || 0) - parseFloat(loan.capital || 0));
+      });
+
+      visiblePayments.forEach(payment => {
+        totalCobrado += parseFloat(payment.amount || 0);
+        const loan = visibleLoans.find(l => l.id === payment.loanId);
+        if (loan) {
+          const ratio = parseFloat(loan.capital || 0) / parseFloat(loan.total || 1);
+          capitalRecuperado += parseFloat(payment.amount || 0) * ratio;
+        }
+        if (payment.date && payment.date.startsWith(todayStr)) {
+          recaudacionDia += parseFloat(payment.amount || 0);
+        }
+        if (payment.date && payment.date.startsWith(currentMonthStr)) {
+          recaudacionMes += parseFloat(payment.amount || 0);
+        }
+      });
+
+      const activeClientsCount = visibleClients.length;
+      let morososCount = 0;
+
+      visibleLoans.forEach(loan => {
+        if (loan.status === 'activo') {
+          const paid = visiblePayments.filter(p => p.loanId === loan.id).reduce((sum, p) => sum + parseFloat(p.amount), 0);
+          const hasBalance = paid < loan.total;
+          const isPastDue = new Date() > new Date(loan.endDate + 'T23:59:59');
+          if (hasBalance && isPastDue) {
+            morososCount++;
+          }
+        }
+      });
+
+      // Crear recordatorios (1 día antes para semanal/quincenal/mensual, mismo día para diario)
+      const reminders = [];
+      const tomorrowStr = addDaysSkipSundays(todayStr, 1);
+
+      visibleLoans.forEach(loan => {
+        if (loan.status === 'pagado') return;
+        const client = visibleClients.find(c => c.id === loan.clientId);
+        if (!client) return;
+
+        const paid = visiblePayments.filter(p => p.loanId === loan.id).reduce((sum, p) => sum + parseFloat(p.amount), 0);
+        const nextPaymentDate = getNextInstallmentDate(loan, paid);
+
+        if (!nextPaymentDate) return;
+        const remainingBalance = loan.total - paid;
+
+        if (loan.type === 'diario' && nextPaymentDate === todayStr) {
+          reminders.push({ client, loan, date: nextPaymentDate, balance: remainingBalance, typeTxt: 'diario (hoy)' });
+        } else if (loan.type !== 'diario' && nextPaymentDate === tomorrowStr) {
+          reminders.push({ client, loan, date: nextPaymentDate, balance: remainingBalance, typeTxt: `${loan.type} (mañana)` });
+        }
+      });
+
+      // Renderizando las tarjetas e indicadores
+      const reminderCardsHtml = reminders.map(rem => {
+        const encodedData = encodeURIComponent(JSON.stringify({ client: rem.client, loan: rem.loan, balance: rem.balance }));
+        return `
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white/60 dark:bg-tesla-black/60 border border-slate-200 dark:border-tesla-smoke p-4 rounded-xl gap-4 hover:border-tesla-gold/40 transition-colors">
+            <div>
+              <p class="font-bold text-slate-800 dark:text-white tracking-wide text-xs uppercase">${rem.client.name} <span class="text-[9px] font-normal text-tesla-gold/60">(${rem.typeTxt})</span></p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Restante: ${formatCurrency(rem.balance)} | Cuota: <span class="text-tesla-gold">${formatCurrency(rem.loan.installmentValue)}</span></p>
+            </div>
+            <button onclick="triggerHoloPhoneReminder('${encodedData}')" class="${UI.btnSolid} py-2 px-4 text-[9px] shadow-none flex items-center gap-1">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Gestionar Aviso
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div>
+            <h2 class="text-xl font-bold tracking-widest text-slate-800 dark:text-white uppercase">Control de Sistema</h2>
+            <p class="text-xs text-slate-500 tracking-wider">REPORTE FINANCIERO CONSOLIDADO</p>
+          </div>
+
+          <!-- Métricas principales -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="${UI.cardClasses} p-5 flex items-center gap-4">
+              <div class="p-3 bg-blue-500/10 rounded-xl border border-blue-500/25"><i data-lucide="dollar-sign" class="w-5 h-5 text-blue-500"></i></div>
+              <div><p class="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Total Prestado</p><h3 class="text-sm font-bold text-slate-800 dark:text-white tracking-wider">${formatCurrency(totalPrestado)}</h3></div>
+            </div>
+            <div class="${UI.cardClasses} p-5 flex items-center gap-4">
+              <div class="p-3 bg-emerald-500/10 rounded-xl border border-emerald-500/25"><i data-lucide="activity" class="w-5 h-5 text-emerald-500"></i></div>
+              <div><p class="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Recuperado</p><h3 class="text-sm font-bold text-slate-800 dark:text-white tracking-wider">${formatCurrency(capitalRecuperado)}</h3></div>
+            </div>
+            <div class="${UI.cardClasses} p-5 flex items-center gap-4">
+              <div class="p-3 bg-tesla-gold/10 rounded-xl border border-tesla-gold/25"><i data-lucide="trending-up" class="w-5 h-5 text-tesla-gold"></i></div>
+              <div><p class="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Ganancias</p><h3 class="text-sm font-bold text-slate-800 dark:text-white tracking-wider">${formatCurrency(ganancias)}</h3></div>
+            </div>
+            <div class="${UI.cardClasses} p-5 flex items-center gap-4">
+              <div class="p-3 bg-purple-500/10 rounded-xl border border-purple-500/25"><i data-lucide="calendar" class="w-5 h-5 text-purple-500"></i></div>
+              <div><p class="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Cobrado Mes</p><h3 class="text-sm font-bold text-slate-800 dark:text-white tracking-wider">${formatCurrency(recaudacionMes)}</h3></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Recordatorios y flujo -->
+            <div class="lg:col-span-2 space-y-6">
+              ${reminders.length > 0 ? `
+                <div class="${UI.cardClasses} p-6 border-l-4 border-l-tesla-gold relative overflow-hidden">
+                  <h3 class="font-bold text-sm flex items-center gap-2 mb-4 text-tesla-gold tracking-widest uppercase"><i data-lucide="alert-circle" class="w-4 h-4"></i> Recordatorios Programados</h3>
+                  <div class="space-y-3 relative z-10 max-h-[300px] overflow-y-auto hud-scrollbar pr-1">${reminderCardsHtml}</div>
+                </div>
+              ` : `
+                <div class="${UI.cardClasses} p-6 flex flex-col items-center justify-center py-12 text-slate-500 font-mono">
+                  <i data-lucide="shield-check" class="w-8 h-8 mb-2 text-tesla-gold/40"></i>
+                  <p class="text-[10px] tracking-widest uppercase font-bold text-tesla-gold/80">SISTEMA AL DÍA</p>
+                  <p class="text-[9px] tracking-widest uppercase text-slate-600 mt-1">Sin recordatorios pendientes de cobro</p>
+                </div>
+              `}
+
+              <!-- Gráfico de rendimiento visual Tesla style -->
+              <div class="${UI.cardClasses} p-6">
+                <h3 class="font-bold text-xs tracking-widest uppercase text-slate-800 dark:text-white mb-6 flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 text-tesla-gold"></i> Eficiencia del Recaudo Semanal</h3>
+                <div class="h-40 flex items-end justify-between gap-3 border-b border-slate-200 dark:border-tesla-smoke pb-2 relative">
+                  <div class="absolute w-full border-t border-slate-100 dark:border-tesla-smoke/50 top-0"></div>
+                  <div class="absolute w-full border-t border-slate-100 dark:border-tesla-smoke/50 top-1/2"></div>
+                  
+                  <div class="w-full h-full flex items-end justify-between gap-2 z-10">
+                    <div class="w-full bg-tesla-gold/10 hover:bg-tesla-gold/20 border border-tesla-gold/20 h-[45%] rounded-lg transition-all relative group cursor-pointer">
+                      <span class="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 text-[8px] font-bold text-tesla-gold transition-opacity tracking-widest">45%</span>
+                    </div>
+                    <div class="w-full bg-tesla-gold/10 hover:bg-tesla-gold/20 border border-tesla-gold/20 h-[65%] rounded-lg transition-all relative group cursor-pointer">
+                      <span class="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 text-[8px] font-bold text-tesla-gold transition-opacity tracking-widest">65%</span>
+                    </div>
+                    <div class="w-full bg-tesla-gold/10 hover:bg-tesla-gold/20 border border-tesla-gold/20 h-[35%] rounded-lg transition-all relative group cursor-pointer">
+                      <span class="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 text-[8px] font-bold text-tesla-gold transition-opacity tracking-widest">35%</span>
+                    </div>
+                    <div class="w-full bg-tesla-gold hover:bg-tesla-goldLight h-[85%] rounded-lg transition-all relative group cursor-pointer shadow-[0_0_15px_rgba(212,175,55,0.3)]">
+                      <span class="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 text-[8px] font-bold text-tesla-gold transition-opacity tracking-widest">85%</span>
+                    </div>
+                    <div class="w-full bg-tesla-gold/10 hover:bg-tesla-gold/20 border border-tesla-gold/20 h-[50%] rounded-lg transition-all relative group cursor-pointer">
+                      <span class="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 text-[8px] font-bold text-tesla-gold transition-opacity tracking-widest">50%</span>
+                    </div>
+                    <div class="w-full bg-tesla-gold/10 hover:bg-tesla-gold/20 border border-tesla-gold/20 h-[70%] rounded-lg transition-all relative group cursor-pointer">
+                      <span class="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 text-[8px] font-bold text-tesla-gold transition-opacity tracking-widest">70%</span>
+                    </div>
+                    <div class="w-full bg-tesla-gold/10 hover:bg-tesla-gold/20 border border-tesla-gold/20 h-[25%] rounded-lg transition-all relative group cursor-pointer">
+                      <span class="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 text-[8px] font-bold text-tesla-gold transition-opacity tracking-widest">25%</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex justify-between text-[9px] text-slate-500 mt-2 tracking-widest">
+                  <span>LUN</span><span>MAR</span><span>MIE</span><span>JUE</span><span>VIE</span><span>SAB</span><span>DOM</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel Lateral de Usuarios y Mora -->
+            <div class="space-y-4">
+              <div class="${UI.cardClasses} p-6 flex items-center justify-between">
+                <div>
+                  <p class="text-[10px] uppercase tracking-widest text-slate-500">Clientes Activos</p>
+                  <h3 class="text-2xl font-bold text-slate-800 dark:text-white mt-1 font-mono">${activeClientsCount}</h3>
+                </div>
+                <i data-lucide="users" class="w-8 h-8 text-tesla-gold/20"></i>
+              </div>
+              <div class="${UI.cardClasses} p-6 flex items-center justify-between border-l-2 border-l-red-500">
+                <div>
+                  <p class="text-[10px] uppercase tracking-widest text-slate-500">Clientes en Mora</p>
+                  <h3 class="text-2xl font-bold text-red-500 mt-1 font-mono">${morososCount}</h3>
+                </div>
+                <i data-lucide="alert-circle" class="w-8 h-8 text-red-500/20"></i>
+              </div>
+              <div class="${UI.cardClasses} p-6 flex items-center justify-between">
+                <div>
+                  <p class="text-[10px] uppercase tracking-widest text-slate-500">Recaudado Hoy</p>
+                  <h3 class="text-xl font-bold text-tesla-gold mt-1 font-mono">${formatCurrency(recaudacionDia)}</h3>
+                </div>
+                <i data-lucide="coins" class="w-8 h-8 text-tesla-gold/20"></i>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Footer de Derechos Reservados -->
+          <div class="mt-8 text-center text-[10px] text-slate-400 dark:text-slate-600 tracking-widest uppercase font-mono py-4 border-t border-slate-200 dark:border-tesla-smoke/30">
+            &copy; 2026 CRÉDITOS PUBLITECMV. TODOS LOS DERECHOS RESERVADOS.
+          </div>
+        </div>
+      `;
+    }
+
+    function renderClients() {
+      const visibleClients = getVisibleClients();
+      const tbody = visibleClients.map(client => {
+        const cobrador = state.users.find(u => u.id === client.assignedTo);
+        return `
+          <tr class="hover:bg-tesla-smoke/40 border-b border-tesla-smoke transition-colors">
+            <td class="p-4">
+              <p class="font-bold text-tesla-goldLight text-xs tracking-wider">${client.name}</p>
+              <p class="text-[9px] text-slate-500 tracking-widest">CC: ${client.document}</p>
+            </td>
+            <td class="p-4 text-slate-400 text-xs tracking-wider">${client.phone}</td>
+            <td class="p-4">
+              <span class="px-2.5 py-1 rounded text-[8px] font-bold border border-tesla-gold/20 bg-tesla-black text-tesla-gold tracking-widest uppercase">
+                ${cobrador ? cobrador.name : 'NO ASIGNADO'}
+              </span>
+            </td>
+            <td class="p-4 text-right">
+              <button onclick="openModal('client', '${client.id}')" class="p-2 border border-slate-800 text-slate-400 hover:text-tesla-gold hover:border-tesla-gold/40 rounded-lg transition-colors cursor-pointer"><i data-lucide="settings" class="w-4 h-4"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="flex flex-col sm:flex-row justify-between items-center gap-4 border-b border-tesla-smoke pb-4">
+            <div>
+              <span class="text-[9px] text-tesla-gold/50 tracking-widest uppercase">DIRECTORIO</span>
+              <h2 class="text-xl font-bold tracking-widest text-white uppercase">Directorio de Clientes</h2>
+            </div>
+            <button onclick="openModal('client')" class="${UI.btnPrimary}"><i data-lucide="plus" class="w-4 h-4"></i> Crear nuevo Usuario</button>
+          </div>
+          
+          <div class="${UI.cardClasses} rounded-xl overflow-hidden shadow-2xl">
+            <div class="p-4 border-b border-tesla-smoke bg-tesla-black/20">
+              <div class="relative max-w-md">
+                <i data-lucide="search" class="absolute left-4 top-3 text-slate-600 w-4 h-4"></i>
+                <input type="text" placeholder="FILTRAR POR CLIENTE / DOCUMENTO..." class="${UI.inputClasses} pl-11 text-xs py-2 tracking-widest font-bold" value="${state.searchTerm}" oninput="handleSearch(event)" />
+              </div>
+            </div>
+            <div class="overflow-x-auto hud-scrollbar">
+              <table class="w-full text-left text-xs whitespace-nowrap">
+                <thead class="bg-tesla-black/50 border-b border-tesla-smoke text-slate-400">
+                  <tr>
+                    <th class="p-4 font-bold tracking-widest uppercase text-[10px]">Identificación</th>
+                    <th class="p-4 font-bold tracking-widest uppercase text-[10px]">Canal de Enlace</th>
+                    <th class="p-4 font-bold tracking-widest uppercase text-[10px]">Agente Cobros</th>
+                    <th class="p-4 font-bold tracking-widest uppercase text-[10px] text-right">Ajuste</th>
+                  </tr>
+                </thead>
+                <tbody id="clients-table-body" class="divide-y divide-tesla-smoke/30 text-slate-300 font-mono">${tbody}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Footer de Derechos Reservados -->
+          <div class="mt-8 text-center text-[10px] text-slate-600 tracking-widest uppercase font-mono py-4 border-t border-tesla-smoke/30">
+            &copy; 2026 CRÉDITOS PUBLITECMV. TODOS LOS DERECHOS RESERVADOS.
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLoans() {
+      const visibleLoans = getVisibleLoans();
+      const visiblePayments = getVisiblePayments();
+      
+      const cards = visibleLoans.map(loan => {
+        const client = state.clients.find(c => c.id === loan.clientId) || { name: 'Desconocido' };
+        const paid = visiblePayments.filter(p => p.loanId === loan.id).reduce((s, p) => s + parseFloat(p.amount), 0);
+        const progress = (paid / loan.total) * 100;
+        const isCompleted = progress >= 100;
+        
+        return `
+          <div class="${UI.cardClasses} rounded-xl p-6 relative overflow-hidden flex flex-col justify-between group hover:border-tesla-gold/40 transition-colors">
+            ${isCompleted ? `<div class="absolute top-0 right-0 bg-emerald-500/20 text-emerald-400 border-b border-l border-emerald-500/30 text-[8px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-bl-xl z-10 backdrop-blur-md">LIQUIDADO</div>` : ''}
+            <div>
+              <div class="flex justify-between items-start mb-6">
+                <div>
+                  <span class="text-[8px] uppercase tracking-widest text-slate-500">CLIENTE</span>
+                  <h4 class="font-bold text-sm tracking-wider text-tesla-goldLight truncate max-w-[150px]">${client.name}</h4>
+                </div>
+                <div class="p-2.5 rounded-lg border border-tesla-smoke bg-tesla-black text-tesla-gold">
+                  <i data-lucide="credit-card" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-y-4 gap-x-2 mb-6">
+                <div><p class="text-[8px] uppercase tracking-widest text-slate-500">CAPITAL</p><p class="font-bold text-xs text-slate-300 font-mono">${formatCurrency(loan.capital)}</p></div>
+                <div><p class="text-[8px] uppercase tracking-widest text-slate-500">TOTAL</p><p class="font-bold text-xs text-tesla-gold font-mono">${formatCurrency(loan.total)}</p></div>
+                <div><p class="text-[8px] uppercase tracking-widest text-slate-500">PERIODO</p><p class="font-bold text-xs capitalize text-slate-300 font-mono">${loan.type}</p></div>
+                <div><p class="text-[8px] uppercase tracking-widest text-slate-500">CUOTA</p><p class="font-bold text-xs text-slate-300 font-mono">${formatCurrency(loan.installmentValue)}</p></div>
+              </div>
+              <div class="mb-2">
+                <div class="flex justify-between text-[9px] font-bold text-slate-400 mb-2 font-mono">
+                  <span>PROGRESO DE PAGO: ${formatCurrency(paid)}</span>
+                  <span>${progress.toFixed(0)}%</span>
+                </div>
+                <div class="w-full bg-tesla-black border border-tesla-smoke rounded-full h-1.5 overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-1000 ${isCompleted ? 'bg-emerald-500 shadow-[0_0_10px_#10b981]' : 'bg-tesla-gold'}" style="width: ${Math.min(progress, 100)}%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="flex gap-2 mt-6 pt-4 border-t border-tesla-smoke">
+              <button onclick="${isCompleted ? '' : `openModal('payment', '${loan.id}')`}" class="${isCompleted ? 'opacity-30 cursor-not-allowed bg-tesla-smoke border-none' : UI.btnSolid} py-2 text-[9px]">REGISTRAR ABONO</button>
+              <button onclick="triggerHoloPhoneCartulina('${loan.id}')" class="${UI.btnOutline} px-3.5 cursor-pointer" title="Cartulina"><i data-lucide="smartphone" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="flex flex-col sm:flex-row justify-between items-center gap-4 border-b border-tesla-smoke pb-4">
+            <div>
+              <span class="text-[9px] text-tesla-gold/50 tracking-widest uppercase">REGISTROS</span>
+              <h2 class="text-xl font-bold tracking-widest text-white uppercase">Registro de Créditos</h2>
+            </div>
+            <button onclick="openModal('loan')" class="${UI.btnPrimary}"><i data-lucide="plus" class="w-4 h-4"></i> Generar Crédito</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${cards}</div>
+
+          <!-- Footer de Derechos Reservados -->
+          <div class="mt-8 text-center text-[10px] text-slate-600 tracking-widest uppercase font-mono py-4 border-t border-tesla-smoke/30">
+            &copy; 2026 CRÉDITOS PUBLITECMV. TODOS LOS DERECHOS RESERVADOS.
+          </div>
+        </div>
+      `;
+    }
+
+    function renderUsers() {
+      const tbody = state.users.map(user => `
+        <tr class="hover:bg-tesla-smoke/40 border-b border-tesla-smoke transition-colors">
+          <td class="p-4 flex items-center gap-4">
+            <div class="w-10 h-10 rounded-lg bg-tesla-smoke border border-tesla-gold/20 flex items-center justify-center text-tesla-gold font-bold overflow-hidden">
+              ${user.avatar ? `<img src="${user.avatar}" class="w-full h-full object-cover" />` : user.name.charAt(0)}
+            </div>
+            <div>
+              <p class="font-bold text-tesla-goldLight tracking-wider text-xs">${user.name}</p>
+              <p class="text-[9px] text-slate-500 font-mono">@${user.username}</p>
+            </div>
+          </td>
+          <td class="p-4">
+            <p class="text-slate-400 text-xs">${user.email || 'N/A'}</p>
+            <p class="text-[9px] text-slate-600">${user.documentType || 'CC'}: ${user.document || 'N/A'}</p>
+          </td>
+          <td class="p-4">
+            <span class="px-2.5 py-1 rounded text-[8px] font-bold border ${user.role === 'admin' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' : user.role === 'supervisor' ? 'bg-blue-500/10 text-blue-400 border-blue-500/20' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'} tracking-widest uppercase">
+              ${user.role}
+            </span>
+          </td>
+          <td class="p-4 text-right">
+            <button onclick="openModal('user', '${user.id}')" class="p-2 border border-slate-800 text-slate-400 hover:text-tesla-gold hover:border-tesla-gold/40 rounded-lg transition-colors cursor-pointer"><i data-lucide="settings" class="w-4 h-4"></i></button>
+          </td>
+        </tr>
+      `).join('');
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="flex justify-between items-center border-b border-tesla-smoke pb-4">
+            <div>
+              <span class="text-[9px] text-tesla-gold/50 tracking-widest uppercase">AGENTES REGISTRADOS</span>
+              <h2 class="text-xl font-bold tracking-widest text-white uppercase">Gestión de Usuarios</h2>
+            </div>
+            <button onclick="openModal('user')" class="${UI.btnPrimary}"><i data-lucide="plus" class="w-4 h-4"></i> Crear Agente</button>
+          </div>
+          
+          <div class="${UI.cardClasses} rounded-xl overflow-hidden shadow-2xl">
+            <div class="overflow-x-auto hud-scrollbar">
+              <table class="w-full text-left text-xs whitespace-nowrap">
+                <thead class="bg-tesla-black/50 border-b border-tesla-smoke text-slate-400">
+                  <tr>
+                    <th class="p-4 font-bold tracking-widest uppercase text-[10px]">Identidad</th>
+                    <th class="p-4 font-bold tracking-widest uppercase text-[10px]">E-Mail / Documentación</th>
+                    <th class="p-4 font-bold tracking-widest uppercase text-[10px]">Nivel_Acreditación</th>
+                    <th class="p-4 font-bold tracking-widest uppercase text-[10px] text-right">Ajustar</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-tesla-smoke/30 text-slate-300 font-mono">${tbody}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Footer de Derechos Reservados -->
+          <div class="mt-8 text-center text-[10px] text-slate-600 tracking-widest uppercase font-mono py-4 border-t border-tesla-smoke/30">
+            &copy; 2026 CRÉDITOS PUBLITECMV. TODOS LOS DERECHOS RESERVADOS.
+          </div>
+        </div>
+      `;
+    }
+
+    window.triggerHoloPhoneReminder = (remDataStr) => {
+      const rem = JSON.parse(decodeURIComponent(remDataStr));
+      const screen = document.getElementById('holo-screen-content');
+      
+      const cobrador = state.users.find(u => u.id === rem.client.assignedTo) || state.users.find(u => u.role === 'admin');
+      const mediosInfo = cobrador && cobrador.paymentMethods ? cobrador.paymentMethods.replace(/\n/g, '<br>') : 'No registrados';
+      const diaTxt = rem.loan.type === 'diario' ? 'HOY bien temprano' : 'MAÑANA';
+
+      screen.innerHTML = `
+        <div class="border border-tesla-gold/30 rounded-lg p-4 bg-tesla-black/90 space-y-4 animate-pulse">
+          <div class="flex justify-between items-center border-b border-tesla-gold/20 pb-2">
+            <span class="text-[8px] uppercase tracking-widest text-tesla-gold">DETALLES DE COBRO</span>
+            <span class="text-[8px] uppercase tracking-widest text-slate-500">SISTEMA</span>
+          </div>
+          
+          <div class="text-[10px] text-tesla-goldLight leading-relaxed tracking-wider">
+            <strong>CLIENTE:</strong> ${rem.client.name}<br>
+            <strong>PROGRAMADO:</strong> ${diaTxt}<br>
+            <strong>VALOR CUOTA:</strong> ${formatCurrency(rem.loan.installmentValue)}<br>
+            <strong>RESTA:</strong> ${formatCurrency(rem.balance)}
+          </div>
+          
+          <div class="border border-tesla-gold/20 p-2 rounded bg-tesla-smoke/50 text-[8px]">
+            <strong>MEDIOS DE PAGO:</strong><br>${mediosInfo}
+          </div>
+
+          <button onclick="executeSendReminder('${remDataStr}')" class="w-full ${UI.btnSolid} py-2 text-[9px] tracking-widest">
+            ENVIAR RECORDATORIO
+          </button>
+        </div>
+      `;
+
+      window.toggleHoloPhone(true);
+      showNotification("MODULO DE NOTIFICACIÓN INICIADO", "success");
+    };
+
+    window.executeSendReminder = (remDataStr) => {
+      const rem = JSON.parse(decodeURIComponent(remDataStr));
+      let mediosInfo = '';
+      const cobrador = state.users.find(u => u.id === rem.client.assignedTo) || state.users.find(u => u.role === 'admin');
+      if (cobrador && cobrador.paymentMethods) {
+        mediosInfo = `\n\n🏦 *Medios de pago autorizados:*\n${cobrador.paymentMethods}`;
+      }
+      const diaTxt = rem.loan.type === 'diario' ? '*hoy bien temprano*' : '*mañana*';
+      const msg = `🔔 *RECORDATORIO DE PAGO - CRÉDITOS PUBLITECMV*\n\nHola *${rem.client.name}*, te recordamos que ${diaTxt} tienes programado el pago de tu cuota.\n\n💲 *Valor de la cuota:* ${formatCurrency(rem.loan.installmentValue)}\n💳 *Saldo pendiente:* ${formatCurrency(rem.balance)}${mediosInfo}\n\nCualquier duda, estamos a tu disposición. ¡Gracias por tu puntualidad!`;
+      window.open(`https://wa.me/57${rem.client.phone.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    window.triggerHoloPhoneCartulina = (loanId) => {
+      const loan = state.loans.find(l => l.id === loanId);
+      const client = state.clients.find(c => c.id === loan.clientId);
+      const payments = state.payments.filter(p => p.loanId === loan.id);
+      const totalPaid = payments.reduce((s, p) => s + parseFloat(p.amount), 0);
+      const fullyPaidInstallments = Math.floor(totalPaid / loan.installmentValue);
+
+      let gridItems = '';
+      for (let i = 0; i < loan.installments; i++) {
+        const isPaid = i < fullyPaidInstallments;
+        gridItems += `<span class="${isPaid ? 'text-tesla-gold' : 'text-slate-700'}">${isPaid ? '■' : '□'}</span>`;
+      }
+
+      const screen = document.getElementById('holo-screen-content');
+      screen.innerHTML = `
+        <div class="border border-tesla-gold/30 rounded-lg p-4 bg-tesla-black/95 text-xs font-mono space-y-4">
+          <div class="text-center border-b border-tesla-gold/20 pb-2">
+            <span class="text-[9px] tracking-widest text-tesla-gold">CARTULINA VIRTUAL</span>
+          </div>
+          
+          <div class="space-y-1 text-[9px]">
+            <p><strong>REGISTRO:</strong> ${loan.id}</p>
+            <p><strong>CLIENTE:</strong> ${client.name}</p>
+            <p><strong>CAPITAL:</strong> ${formatCurrency(loan.capital)}</p>
+            <p><strong>RESTANTE:</strong> ${formatCurrency(loan.total - totalPaid)}</p>
+            <p><strong>TIPO COBRO:</strong> ${loan.type}</p>
+          </div>
+
+          <div class="border border-tesla-smoke p-2 rounded bg-tesla-smoke/50">
+            <p class="text-[8px] text-tesla-gold tracking-wider mb-2 uppercase">Mapa de cuotas</p>
+            <div class="grid grid-cols-5 gap-1.5 text-center text-xs font-bold leading-tight">
+              ${gridItems}
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2 pt-2">
+            <button onclick="printCartulina('${loan.id}')" class="${UI.btnSolid} py-1.5 text-[8px] tracking-widest">
+              IMPRIMIR CARTULINA
+            </button>
+            <button onclick="shareWhatsAppCartulina('${loan.id}')" class="${UI.btnPrimary} py-1.5 text-[8px] tracking-widest">
+              ENVIAR WA CARTULINA
+            </button>
+          </div>
+        </div>
+      `;
+
+      window.toggleHoloPhone(true);
+      showNotification("CARTULINA CARGADA", "success");
+    };
+
+    window.shareWhatsAppCartulina = (loanId) => {
+      const loan = state.loans.find(l => l.id === loanId);
+      const client = state.clients.find(c => c.id === loan.clientId);
+      const payments = state.payments.filter(p => p.loanId === loan.id);
+      const totalPaid = payments.reduce((s, p) => s + parseFloat(p.amount), 0);
+      const fullyPaidInstallments = Math.floor(totalPaid / loan.installmentValue);
+      
+      let cartulinaStr = '';
+      for(let i = 0; i < loan.installments; i++) {
+        cartulinaStr += (i < fullyPaidInstallments) ? '✅ ' : '⏳ ';
+        if ((i + 1) % 5 === 0) cartulinaStr += '\n';
+      }
+      const balance = loan.total - totalPaid;
+      
+      let mediosInfo = '';
+      const cobrador = state.users.find(u => u.id === client.assignedTo) || state.users.find(u => u.role === 'admin');
+      if (cobrador && cobrador.paymentMethods) {
+        mediosInfo = `\n\n🏦 *Medios de pago autorizados:*\n${cobrador.paymentMethods}`;
+      }
+      
+      let msg = `📋 *CARTULINA DIGITAL - CRÉDITOS PUBLITECMV*\n\nHola *${client.name}*, este es el estado de tu cartulina.\n\n*Resumen del Crédito:*\n📅 Fecha de inicio: ${formatDate(loan.startDate)}\n🏁 Fecha de terminación: ${formatDate(loan.endDate)}\n\n💰 Saldo pendiente: *${formatCurrency(balance > 0 ? balance : 0)}*\n\n*ESTADO DE TUS CUOTAS:*\n${cartulinaStr}\n_✅ Pagada | ⏳ Pendiente_${mediosInfo}\n\n¡Muchas gracias por su puntualidad!`;
+      window.open(`https://wa.me/57${client.phone.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    window.openModal = (type, id = null) => {
+      state.currentEdit = null;
+      if (id) {
+        if (type === 'user') state.currentEdit = state.users.find(u => u.id === id);
+        if (type === 'client') state.currentEdit = state.clients.find(c => c.id === id);
+        if (type === 'payment') state.currentEdit = state.loans.find(l => l.id === id);
+      } else {
+        if (type === 'loan') {
+          state.loanModalType = 'diario';
+          state.loanModalInstallments = 26;
+        }
+      }
+
+      const root = document.getElementById('modal-root');
+      const content = document.getElementById('modal-content');
+      
+      let html = '';
+      if (type === 'user') html = getModalUserHtml();
+      else if (type === 'client') html = getModalClientHtml();
+      else if (type === 'loan') html = getModalLoanHtml();
+      else if (type === 'payment') html = getModalPaymentHtml();
+
+      content.innerHTML = html;
+      root.classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.closeModal = () => {
+      document.getElementById('modal-root').classList.add('hidden');
+    };
+
+    window.saveUser = (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+      if (state.currentEdit) {
+        state.users = state.users.map(u => u.id === state.currentEdit.id ? { ...u, ...data } : u);
+        showNotification("Agente editado correctamente", "success");
+      } else {
+        state.users.push({ ...data, id: generateId() });
+        showNotification("Nuevo agente creado", "success");
+      }
+      saveData(); closeModal(); renderApp();
+    };
+
+    window.saveClient = (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+      if (state.currentUser.role === 'cobrador') data.assignedTo = state.currentUser.id;
+      
+      if (state.currentEdit) {
+        state.clients = state.clients.map(c => c.id === state.currentEdit.id ? { ...c, ...data } : c);
+        showNotification("Datos de cliente actualizados", "success");
+      } else {
+        state.clients.push({ ...data, id: generateId(), status: 'activo', createdAt: new Date().toISOString() });
+        showNotification("Nuevo cliente registrado", "success");
+      }
+      saveData(); closeModal(); renderApp();
+    };
+
+    window.saveLoan = (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+      
+      const capital = parseFloat(data.capital);
+      const interestRate = parseFloat(data.interestRate);
+      const total = capital + (capital * (interestRate / 100));
+      const installments = parseInt(data.installments);
+      const installmentValue = total / installments;
+
+      let endDate = '';
+      if (data.type === 'diario') {
+        endDate = addDaysSkipSundays(data.startDate, installments);
+      } else {
+        let ed = new Date(data.startDate + 'T00:00:00');
+        if (data.type === 'semanal') ed.setDate(ed.getDate() + (installments * 7));
+        else if (data.type === 'quincenal') ed.setDate(ed.getDate() + (installments * 15));
+        else if (data.type === 'mensual') ed.setMonth(ed.getMonth() + installments);
+        else if (data.type === '2meses') ed.setMonth(ed.getMonth() + (installments * 2));
+        endDate = ed.toISOString().split('T')[0];
+      }
+
+      const loanData = { ...data, id: generateId(), capital, interestRate, total, installments, installmentValue, endDate, status: 'activo', createdAt: new Date().toISOString() };
+      state.loans.push(loanData);
+      saveData(); closeModal(); renderApp();
+      showNotification("Operación crediticia generada", "success");
+
+      // Notificación automática por WhatsApp
+      const client = state.clients.find(c => c.id === loanData.clientId);
+      if (client && client.phone) {
+        let msg = `🎉 *NUEVO CRÉDITO - CRÉDITOS PUBLITECMV*\n\nHola *${client.name}*, tu crédito ha sido registrado.\n\n💰 *Capital Prestado:* ${formatCurrency(loanData.capital)}\n💵 *Total a Pagar:* ${formatCurrency(loanData.total)}\n⏱️ *Modalidad:* ${loanData.type.toUpperCase()}\n💳 *Valor de Cuota:* ${formatCurrency(loanData.installmentValue)}\n🔢 *Cantidad de Cuotas:* ${loanData.installments}\n📅 *Fecha de Inicio:* ${formatDate(loanData.startDate)}\n🏁 *Fecha Estimada Fin:* ${formatDate(loanData.endDate)}\n\n¡Gracias por tu confianza!`;
+        window.open(`https://wa.me/57${client.phone.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+      }
+    };
+
+    window.savePayment = (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+      const loanId = data.loanId;
+      
+      const paymentData = { ...data, id: generateId(), amount: parseFloat(data.amount), date: new Date().toISOString() };
+      state.payments.push(paymentData);
+      
+      const loan = state.loans.find(l => l.id === loanId);
+      const totalPaid = state.payments.filter(p => p.loanId === loan.id).reduce((s, p) => s + parseFloat(p.amount), 0);
+      
+      if (totalPaid >= loan.total) {
+        state.loans = state.loans.map(l => l.id === loan.id ? { ...l, status: 'pagado' } : l);
+      }
+      saveData(); closeModal(); renderApp();
+      showNotification("Abono procesado con éxito", "success");
+
+      window.triggerHoloPhoneCartulina(loanId);
+    };
+
+    window.printCartulina = (loanId) => {
+      const loan = state.loans.find(l => l.id === loanId);
+      const client = state.clients.find(c => c.id === loan.clientId);
+      const payments = state.payments.filter(p => p.loanId === loan.id);
+      const totalPaid = payments.reduce((s, p) => s + parseFloat(p.amount), 0);
+      const fullyPaidInstallments = Math.floor(totalPaid / loan.installmentValue);
+
+      const printSection = document.getElementById('print-section');
+      
+      let boxesHtml = '';
+      for (let i = 0; i < loan.installments; i++) {
+        const isPaid = i < fullyPaidInstallments;
+        boxesHtml += `
+          <div style="border: 2px solid ${isPaid ? '#d4af37' : '#94a3b8'}; border-radius: 6px; padding: 10px; text-align: center; background: ${isPaid ? '#fdfbf0' : 'transparent'};">
+            <span style="font-size: 11px; font-weight: bold; color: #94a3b8; display: block; text-align: left; margin-bottom: 2px;">${i + 1}</span>
+            <div style="width: 25px; height: 25px; border-radius: 50%; border: 2px solid ${isPaid ? '#d4af37' : '#cbd5e1'}; margin: 0 auto 5px auto; display: flex; align-items: center; justify-content: center; font-weight: bold; color: ${isPaid ? '#d4af37' : '#cbd5e1'};">
+              ${isPaid ? '✓' : ''}
+            </div>
+            <span style="font-size: 10px; font-weight: 800; color: ${isPaid ? '#aa7c11' : '#64748b'};">${isPaid ? 'PAGADO' : 'PENDIENTE'}</span>
+          </div>
+        `;
+      }
+
+      printSection.innerHTML = `
+        <div style="padding: 30px; font-family: 'Share Tech Mono', sans-serif; max-width: 800px; margin: 0 auto; border: 4px solid #121216; border-radius: 12px; background: white; color: black;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #121216; padding-bottom: 15px; margin-bottom: 20px;">
+            <div>
+              <h1 style="font-size: 26px; font-weight: 900; margin: 0; text-transform: uppercase; color: #d4af37;">CARTULINA DE COBRO</h1>
+              <p style="font-size: 16px; margin: 5px 0 0 0; color: #475569; font-weight: bold;">CRÉDITOS PUBLITECMV</p>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-weight: bold; font-size: 18px; background: #fef08a; padding: 4px 10px; border-radius: 6px; text-transform: uppercase;">${loan.type}</span>
+              <p style="font-size: 12px; margin: 5px 0 0 0;">Inicio: ${formatDate(loan.startDate)}</p>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; font-size: 14px;">
+            <div><strong>Cliente:</strong> ${client.name}</div>
+            <div><strong>CC/Doc:</strong> ${client.document}</div>
+            <div><strong>Capital:</strong> ${formatCurrency(loan.capital)}</div>
+            <div><strong>Total a Pagar:</strong> ${formatCurrency(loan.total)}</div>
+            <div><strong>Número de Cuotas:</strong> ${loan.installments}</div>
+            <div><strong>Valor de la Cuota:</strong> <span style="background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-weight: bold;">${formatCurrency(loan.installmentValue)}</span></div>
+          </div>
+
+          <h3 style="background: #121216; color: white; text-align: center; padding: 8px 0; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px; font-size: 14px;">Control de Abonos</h3>
+          
+          <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;">
+            ${boxesHtml}
+          </div>
+
+          <div style="border-top: 2px solid #121216; margin-top: 30px; padding-top: 15px; text-align: center; font-size: 18px; font-weight: bold; color: #d4af37;">
+            SALDO RESTANTE: ${formatCurrency(loan.total - totalPaid)}
+          </div>
+        </div>
+      `;
+      
+      window.print();
+    };
+
+    function getModalHeader(title) {
+      return `
+        <div class="pb-4 border-b border-tesla-smoke flex justify-between items-center bg-tesla-black/10">
+          <h3 class="font-bold text-sm tracking-widest text-tesla-gold uppercase">${title}</h3>
+          <button onclick="closeModal()" class="text-slate-500 hover:text-tesla-gold transition-colors cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      `;
+    }
+
+    function getModalUserHtml() {
+      const u = state.currentEdit || {};
+      return `
+        <div class="flex flex-col w-full h-full max-h-[85vh]">
+          ${getModalHeader((u.id ? 'EDITAR AGENTE' : 'REGISTRAR NUEVO AGENTE'))}
+          <div class="py-6 overflow-y-auto hud-scrollbar flex-grow pr-1">
+            <form id="userForm" onsubmit="saveUser(event)" class="space-y-6">
+              
+              <!-- SECCIÓN 01: DATOS PERSONALES -->
+              <div class="space-y-4">
+                <h4 class="text-[10px] uppercase tracking-widest font-bold text-tesla-gold border-b border-tesla-smoke pb-1.5">01. Identificación y Contacto</h4>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <!-- 1. Tipo de Rol -->
+                  <div>
+                    <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Tipo de Rol *</label>
+                    <select required name="role" class="${UI.inputClasses} bg-tesla-black text-slate-300">
+                      <option value="cobrador" ${u.role==='cobrador'?'selected':''}>Cobrador (Operación de Campo)</option>
+                      <option value="supervisor" ${u.role==='supervisor'?'selected':''}>Supervisor (Monitoreo General)</option>
+                      <option value="admin" ${u.role==='admin'?'selected':''}>Administrador (Control Total)</option>
+                    </select>
+                  </div>
+
+                  <!-- 2. Tipo de Documento -->
+                  <div>
+                    <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Tipo de Documento *</label>
+                    <select required name="documentType" class="${UI.inputClasses} bg-tesla-black text-slate-300">
+                      <option value="CC" ${u.documentType==='CC'?'selected':''}>Cédula de C. (CC)</option>
+                      <option value="CE" ${u.documentType==='CE'?'selected':''}>Extranjería (CE)</option>
+                    </select>
+                  </div>
+
+                  <!-- 3. Número de Documento -->
+                  <div>
+                    <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Número de Documento *</label>
+                    <input required name="document" value="${u.document||''}" class="${UI.inputClasses}" placeholder="Ej. 100200300" />
+                  </div>
+
+                  <!-- 4. Nombre Completo -->
+                  <div>
+                    <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Nombre Completo *</label>
+                    <input required name="name" value="${u.name||''}" class="${UI.inputClasses}" placeholder="Ej. Carlos Mendoza" />
+                  </div>
+
+                  <!-- 5. Teléfono Principal -->
+                  <div>
+                    <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Teléfono Principal *</label>
+                    <input required name="phone" value="${u.phone||''}" class="${UI.inputClasses}" placeholder="Ej. 3001234567" />
+                  </div>
+
+                  <!-- 6. Número de WhatsApp -->
+                  <div>
+                    <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Número de WhatsApp</label>
+                    <input name="whatsapp" value="${u.whatsapp||''}" class="${UI.inputClasses}" placeholder="Ej. 3001234567" />
+                  </div>
+
+                  <!-- 7. Correo Electrónico -->
+                  <div class="md:col-span-2">
+                    <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Correo Electrónico</label>
+                    <input type="email" name="email" value="${u.email||''}" class="${UI.inputClasses}" placeholder="correo@ejemplo.com" />
+                  </div>
+
+                  <!-- 8. Dirección -->
+                  <div class="md:col-span-2">
+                    <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Dirección de Residencia</label>
+                    <input name="address" value="${u.address||''}" class="${UI.inputClasses}" placeholder="Ej. Calle 12 #34-56" />
+                  </div>
+
+                  <!-- 9. Barrio -->
+                  <div>
+                    <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Barrio</label>
+                    <input name="neighborhood" value="${u.neighborhood||''}" class="${UI.inputClasses}" placeholder="Ej. El Recreo" />
+                  </div>
+                  
+                  <!-- Foto de Perfil (Opcional) -->
+                  <div>
+                    <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">URL Foto de Perfil (Opcional)</label>
+                    <input name="avatar" value="${u.avatar||''}" class="${UI.inputClasses}" placeholder="https://ejemplo.com/foto.jpg" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- SECCIÓN 02: PARÁMETROS DE ACCESO -->
+              <div class="space-y-4">
+                <h4 class="text-[10px] uppercase tracking-widest font-bold text-tesla-gold border-b border-tesla-smoke pb-1.5">02. Parámetros de Acceso</h4>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <!-- 11. Usuario Ingreso -->
+                  <div>
+                    <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Usuario de Ingreso *</label>
+                    <input required name="username" value="${u.username||''}" class="${UI.inputClasses}" placeholder="Ej. carlosm" />
+                  </div>
+
+                  <!-- 12. Contraseña -->
+                  <div>
+                    <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Contraseña Acceso *</label>
+                    <input required name="password" value="${u.password||''}" class="${UI.inputClasses}" placeholder="••••••••" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- SECCIÓN 03: DETALLES DE COBRO -->
+              <div class="space-y-4">
+                <h4 class="text-[10px] uppercase tracking-widest font-bold text-tesla-gold border-b border-tesla-smoke pb-1.5">03. Detalles de Cobro</h4>
+                
+                <div>
+                  <!-- 13. Medios de Pago -->
+                  <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Medios de Pago del Agente (Nequi, Daviplata, Bancos)</label>
+                  <textarea name="paymentMethods" class="${UI.inputClasses} h-24 resize-none" placeholder="Nequi: 3001234567&#10;Daviplata: 3109876543">${u.paymentMethods||''}</textarea>
+                </div>
+              </div>
+
+              <div class="pt-4 flex justify-end gap-3 border-t border-tesla-smoke">
+                <button type="button" onclick="closeModal()" class="${UI.btnOutline}">Cancelar</button>
+                <button type="submit" class="${UI.btnSolid}">Crear Registro</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function getModalClientHtml() {
+      const c = state.currentEdit || {};
+      const selectOptions = state.users.filter(u => u.role === 'cobrador').map(u => `<option value="${u.id}" ${c.assignedTo===u.id?'selected':''}>${u.name}</option>`).join('');
+      
+      return `
+        <div class="flex flex-col w-full h-full max-h-[80vh]">
+          ${getModalHeader((c.id ? 'EDITAR CLIENTE' : 'NUEVO CLIENTE'))}
+          <form onsubmit="saveClient(event)" class="py-6 space-y-4 overflow-y-auto hud-scrollbar flex-grow pr-1">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="md:col-span-2">
+                <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-1">Nombre Completo *</label>
+                <input required name="name" value="${c.name||''}" class="${UI.inputClasses}" placeholder="Ej. Juan Carlos Pérez" />
+              </div>
+              <div>
+                <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-1">Tipo de Documento *</label>
+                <select required name="documentType" class="${UI.inputClasses} bg-tesla-black text-slate-300">
+                  <option value="CC" ${c.documentType==='CC'?'selected':''}>Cédula de C. (CC)</option>
+                  <option value="CE" ${c.documentType==='CE'?'selected':''}>Extranjería (CE)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-1">Número de Documento *</label>
+                <input required name="document" value="${c.document||''}" class="${UI.inputClasses}" placeholder="Ej. 100200300" />
+              </div>
+              <div>
+                <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-1">Teléfono Principal *</label>
+                <input required name="phone" value="${c.phone||''}" class="${UI.inputClasses}" placeholder="Ej. 3001234567" />
+              </div>
+              <div>
+                <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-1">Teléfono Secundario</label>
+                <input name="phoneSecondary" value="${c.phoneSecondary||''}" class="${UI.inputClasses}" placeholder="Ej. 3109876543" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-1">Correo Electrónico (Opcional)</label>
+                <input type="email" name="email" value="${c.email||''}" class="${UI.inputClasses}" placeholder="correo@ejemplo.com" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-1">Dirección de Residencia</label>
+                <input name="address" value="${c.address||''}" class="${UI.inputClasses}" placeholder="Ej. Calle 12 #34-56" />
+              </div>
+              <div>
+                <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-1">Barrio</label>
+                <input name="neighborhood" value="${c.neighborhood||''}" class="${UI.inputClasses}" placeholder="Ej. El Centro" />
+              </div>
+              <div>
+                <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-1">Referencia Personal</label>
+                <input name="reference" value="${c.reference||''}" class="${UI.inputClasses}" placeholder="Ej. Hermana - 3201234567" />
+              </div>
+              ${(state.currentUser.role === 'admin' || state.currentUser.role === 'supervisor') ? `
+              <div class="md:col-span-2">
+                <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-1">Agente Cobros Asignado</label>
+                <select name="assignedTo" class="${UI.inputClasses} bg-tesla-black text-slate-300">
+                  <option value="">-- Sin asignar --</option>${selectOptions}
+                </select>
+              </div>` : ''}
+              <div class="md:col-span-2">
+                <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-1">Observaciones</label>
+                <textarea name="observations" class="${UI.inputClasses} h-20 resize-none" placeholder="Anotaciones importantes...">${c.observations||''}</textarea>
+              </div>
+            </div>
+            <div class="pt-4 flex justify-end gap-3 border-t border-tesla-smoke mt-4">
+              <button type="button" onclick="closeModal()" class="${UI.btnOutline}">Cancelar</button>
+              <button type="submit" class="${UI.btnSolid}">Crear Registro</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function getModalLoanHtml() {
+      const clients = getVisibleClients().map(c => `<option value="${c.id}">${c.name} (${c.document})</option>`).join('');
+      const today = new Date().toISOString().split('T')[0];
+      return `
+        <div class="flex flex-col w-full h-full">
+          ${getModalHeader('GENERAR CRÉDITO')}
+          <form onsubmit="saveLoan(event)" class="py-6 space-y-4 max-h-[75vh] overflow-y-auto hud-scrollbar">
+            <div>
+              <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Seleccionar Cliente *</label>
+              <select required name="clientId" class="${UI.inputClasses} bg-tesla-black text-slate-300">
+                <option value="">-- Seleccione un cliente --</option>${clients}
+              </select>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Capital Prestado ($) *</label><input required type="number" step="1000" name="capital" class="${UI.inputClasses}" /></div>
+              <div><label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Interés (%) *</label><input required type="number" step="0.1" name="interestRate" class="${UI.inputClasses}" value="20" /></div>
+              <div>
+                <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Modalidad de Cuotas *</label>
+                <select required name="type" class="${UI.inputClasses} bg-tesla-black text-slate-300" onchange="handleLoanTypeChange(this.value)">
+                  <option value="diario" ${state.loanModalType==='diario'?'selected':''}>Diario (Skip Domingos)</option>
+                  <option value="semanal" ${state.loanModalType==='semanal'?'selected':''}>Semanal</option>
+                  <option value="quincenal" ${state.loanModalType==='quincenal'?'selected':''}>Quincenal</option>
+                  <option value="mensual" ${state.loanModalType==='mensual'?'selected':''}>Mensual</option>
+                  <option value="2meses" ${state.loanModalType==='2meses'?'selected':''}>2 Meses (Cada 60 Días)</option>
+                </select>
+              </div>
+              <div><label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Número de Cuotas *</label><input required type="number" min="1" id="loanInstallments" name="installments" class="${UI.inputClasses}" value="${state.loanModalInstallments}" /></div>
+              <div class="md:col-span-2"><label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Fecha de Entrega *</label><input required type="date" name="startDate" class="${UI.inputClasses}" value="${today}" /></div>
+            </div>
+            <div class="pt-4 flex justify-end gap-3 mt-4 border-t border-tesla-smoke">
+              <button type="button" onclick="closeModal()" class="${UI.btnOutline}">Cancelar</button>
+              <button type="submit" class="${UI.btnSolid}">Asignar Crédito</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function getModalPaymentHtml() {
+      const loan = state.currentEdit;
+      return `
+        <div class="flex flex-col w-full h-full">
+          ${getModalHeader('REGISTRAR RECAUDO EN TERMINAL')}
+          <form onsubmit="savePayment(event)" class="py-6 space-y-4">
+            <input type="hidden" name="loanId" value="${loan.id}" />
+            <div class="bg-tesla-black border border-tesla-smoke p-4 rounded-xl mb-4 text-xs font-mono space-y-2">
+              <p class="flex justify-between"><span class="text-slate-500">TOTAL CRÉDITOS:</span> <span class="font-bold text-slate-300">${formatCurrency(loan.total)}</span></p>
+              <p class="flex justify-between"><span class="text-slate-500">VALOR CUOTA:</span> <span class="font-bold text-tesla-gold">${formatCurrency(loan.installmentValue)}</span></p>
+            </div>
+            <div>
+              <label class="block text-[9px] tracking-widest text-slate-500 uppercase mb-2">Monto Recibido ($) *</label>
+              <input required type="number" step="100" name="amount" class="${UI.inputClasses} text-xl font-bold text-emerald-500 text-center" value="${loan.installmentValue}" />
+            </div>
+            <div class="pt-4 flex justify-end gap-3 border-t border-tesla-smoke">
+              <button type="button" onclick="closeModal()" class="${UI.btnOutline}">Cancelar</button>
+              <button type="submit" class="${UI.btnSolid}">Crear Registro</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    window.handleSearch = (e) => {
+      state.searchTerm = e.target.value;
+      const visibleClients = getVisibleClients();
+      const filtered = visibleClients.filter(c => 
+        c.name.toLowerCase().includes(state.searchTerm.toLowerCase()) || 
+        c.document.includes(state.searchTerm)
+      );
+      
+      const tbody = filtered.map(client => {
+        const cobrador = state.users.find(u => u.id === client.assignedTo);
+        return `
+          <tr class="hover:bg-tesla-smoke/40 border-b border-tesla-smoke transition-colors">
+            <td class="p-4">
+              <p class="font-bold text-tesla-goldLight text-xs tracking-wider">${client.name}</p>
+              <p class="text-[9px] text-slate-500 tracking-widest">CC: ${client.document}</p>
+            </td>
+            <td class="p-4 text-slate-400 text-xs tracking-wider">${client.phone}</td>
+            <td class="p-4">
+              <span class="px-2.5 py-1 rounded text-[8px] font-bold border border-tesla-gold/20 bg-tesla-black text-tesla-gold tracking-widest uppercase">
+                ${cobrador ? cobrador.name : 'NO ASIGNADO'}
+              </span>
+            </td>
+            <td class="p-4 text-right">
+              <button onclick="openModal('client', '${client.id}')" class="p-2 border border-slate-800 text-slate-400 hover:text-tesla-gold hover:border-tesla-gold/40 rounded-lg transition-colors cursor-pointer"><i data-lucide="settings" class="w-4 h-4"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      
+      const tableBody = document.getElementById('clients-table-body');
+      if (tableBody) {
+        tableBody.innerHTML = tbody;
+        lucide.createIcons();
+      }
+    };
+
+    function renderParticles() {
+      const container = document.getElementById('particles-container');
+      container.innerHTML = '';
+      
+      const animations = ['floatParticleUp', 'floatParticleDown', 'floatParticleLeft', 'floatParticleRight'];
+      
+      for(let i = 0; i < 35; i++) {
+        const left = Math.random() * 100;
+        const top = Math.random() * 100;
+        const duration = 12 + Math.random() * 18;
+        const delay = Math.random() * 8;
+        const size = 18 + Math.random() * 18;
+        const opacity = 0.25 + Math.random() * 0.25;
+        const anim = animations[Math.floor(Math.random() * animations.length)];
+        
+        const div = document.createElement('div');
+        div.className = `money-particle text-tesla-gold`;
+        div.style.left = `${left}%`;
+        div.style.top = anim === 'floatParticleLeft' || anim === 'floatParticleRight' ? `${top}%` : 'auto';
+        div.style.animationName = anim;
+        div.style.animationDuration = `${duration}s`;
+        div.style.animationDelay = `${delay}s`;
+        div.style.animationIterationCount = 'infinite';
+        div.style.animationTimingFunction = 'linear';
+        div.style.setProperty('--p-opacity', opacity);
+        div.innerHTML = `<i data-lucide="banknote" style="width:${size}px; height:${size}px" stroke-width="2.5"></i>`;
+        
+        container.appendChild(div);
+      }
+      lucide.createIcons();
+    }
+
+    window.onload = () => {
+      initData();
+      renderApp();
+    };
+  </script>
+</body>
+</html>
